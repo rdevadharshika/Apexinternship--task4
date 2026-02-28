@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indian E-Commerce Specs & Price Hub</title>
+  
+  <meta name="theme-color" content="#d9eafd">
+  <meta name="description" content="Compare tech product prices across major Indian retailers in real-time. Find the best deals on Flipkart, Amazon, and Reliance Digital.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.15);
+      --glass-border: rgba(255, 255, 255, 0.4);
+      --neon-glow: 0 0 20px #00d4ff;
+      --neon-cyan: #00d4ff;
+      --text-main: #2d3748;
+      --text-muted: #718096;
+      --accent-color: #667eea;
+      --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      
+      --cheapest-color: #38a169;
+      --our-color: #d69e2e;
+      --expensive-color: #e53e3e;
+      --cheapest-glow: 0 0 15px rgba(56, 161, 105, 0.6);
+      --badge-bg: rgba(255, 255, 255, 0.8);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Ambient animated BG */
+    .bg-animation {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -1;
+      background: linear-gradient(120deg, #a1c4fd 0%, #c2e9fb 100%);
+      background-size: 200% 200%;
+      animation: gradientBg 15s ease infinite;
+    }
+    @keyframes gradientBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating blobs for glassmorphism contrast */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.6;
+    }
+    .blob-1 { top: -10%; left: -10%; width: 400px; height: 400px; background: #ff9a9e; animation: float1 10s ease-in-out infinite alternate; }
+    .blob-2 { bottom: -10%; right: -10%; width: 500px; height: 500px; background: #a18cd1; animation: float2 12s ease-in-out infinite alternate; }
+    
+    @keyframes float1 { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(50px) scale(1.1); } }
+    @keyframes float2 { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(-50px) scale(1.2); } }
+
+    /* Layout */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 32px;
+      position: relative;
+    }
+
+    @media (max-width: 1199px) {
+      .container { grid-template-columns: 240px 1fr; gap: 24px; }
+    }
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    /* Header */
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 32px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 800;
+      color: #1a202c;
+      letter-spacing: -0.5px;
+    }
+    
+    .tracker-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #00d4ff, #007bff);
+      color: white;
+      border-radius: 50%;
+      box-shadow: var(--neon-glow);
+      animation: spinY 4s linear infinite;
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 20px;
+    }
+
+    @keyframes spinY {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    /* Sidebar / Filters */
+    .sidebar {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 24px;
+      height: max-content;
+      position: sticky;
+      top: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .filter-group { display: flex; flex-direction: column; gap: 12px; }
+    .filter-group label { font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #4a5568; }
+
+    /* Search */
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.4);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s;
+      color: var(--text-main);
+    }
+    .search-box:focus {
+      background: rgba(255,255,255,0.6);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+    }
+
+    /* Category Chips */
+    .chips-container { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip {
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-muted);
+      user-select: none;
+    }
+    .chip:hover {
+      background: rgba(255,255,255,0.5);
+      transform: translateY(-2px);
+    }
+    .chip.active {
+      background: linear-gradient(135deg, #00d4ff, #007bff);
+      color: white;
+      border-color: transparent;
+      box-shadow: var(--neon-glow);
+      transform: scale(1.05);
+    }
+
+    /* Custom Radio/Segment for Price */
+    .price-segment {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .radio-label {
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.2);
+      transition: all 0.2s;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .radio-label:hover { background: rgba(255,255,255,0.4); }
+    .radio-label input { display: none; }
+    .custom-radio {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .custom-radio::after {
+      content: ''; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--neon-cyan);
+      transform: scale(0); transition: 0.3s;
+    }
+    .radio-label input:checked + .custom-radio { border-color: var(--neon-cyan); box-shadow: 0 0 10px rgba(0, 212, 255, 0.4); }
+    .radio-label input:checked + .custom-radio::after { transform: scale(1); }
+
+    /* Best Deals First switch */
+    .switch-wrapper {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px; background: rgba(255,255,255,0.3); border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.4);
+      cursor: pointer;
+    }
+    .switch-label { font-weight: 600; font-size: 14px; color: var(--text-main); }
+    .switch {
+      position: relative; width: 44px; height: 24px;
+      background: rgba(0,0,0,0.1); border-radius: 12px;
+      transition: 0.3s;
+    }
+    .switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px;
+      width: 20px; height: 20px; background: white; border-radius: 50%;
+      transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    input:checked + .switch { background: #00d4ff; box-shadow: 0 0 15px rgba(0,212,255,0.4); }
+    input:checked + .switch::after { transform: translateX(20px); }
+
+    /* Sort Dropdown */
+    .sort-select {
+      width: 100%; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.6); font-family: inherit; font-size: 15px;
+      font-weight: 500; color: var(--text-main); outline: none;
+      cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat; background-position: right 16px center; background-size: 16px;
+      transition: all 0.3s;
+    }
+    .sort-select:focus { border-color: var(--neon-cyan); box-shadow: 0 0 10px rgba(0, 212, 255, 0.3); }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      align-content: start;
+    }
+    
+    @media (max-width: 1400px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 1200px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 900px) {
+      .product-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+      .sidebar { position: static; }
+    }
+    @media (max-width: 480px) { .product-grid { grid-template-columns: 1fr; } }
+
+    /* Product Card */
+    .product-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+    }
+    
+    .product-card:hover {
+      transform: scale(1.02) translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1), 0 0 15px rgba(255,255,255,0.4);
+    }
+    
+    .out-of-stock-overlay {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.5); backdrop-filter: blur(4px);
+      z-index: 10; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: 0.3s;
+    }
+    .product-card.out-of-stock .out-of-stock-overlay { opacity: 1; pointer-events: auto; }
+    .oos-badge { background: #e53e3e; color: white; padding: 8px 16px; border-radius: 20px; font-weight: 800; text-transform: uppercase; box-shadow: 0 4px 15px rgba(229, 62, 62, 0.4); transform: rotate(-10deg); letter-spacing: 2px;}
+
+    .product-image {
+      width: 100%; height: 180px; object-fit: contain; object-position: center; border-radius: 12px; margin-bottom: 16px;
+      background: rgba(255,255,255,0.4); padding: 10px;
+      mix-blend-mode: multiply;
+    }
+    
+    .product-cat { font-size: 12px; text-transform: uppercase; font-weight: 700; color: var(--accent-color); letter-spacing: 1px; margin-bottom: 4px;}
+    .product-name { font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; line-height: 1.2;}
+    
+    .rating { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #d69e2e; margin-bottom: 16px; font-weight: 600;}
+    .rating span { color: var(--text-muted); font-weight: 400;}
+
+    .prices-container { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-radius: 8px; font-size: 14px; background: rgba(255,255,255,0.3); transition: 0.3s;}
+    .price-row.cheapest { background: var(--badge-bg); border-left: 4px solid var(--cheapest-color); font-weight: 600; }
+    .price-row.cheapest .val { color: var(--cheapest-color); }
+    .price-row.expensive { border-left: 4px solid var(--expensive-color); opacity: 0.7;}
+    .price-row.expensive .val { color: var(--expensive-color); }
+    .price-row.our-price { background: #1a202c; color: white; border-radius: 12px; padding: 10px 14px; margin: 4px 0; transform: scale(1.02); box-shadow: 0 4px 10px rgba(0,0,0,0.15);}
+    .price-row.our-price .val { font-size: 18px; font-weight: 800; color: #00d4ff; text-shadow: 0 0 10px rgba(0,212,255,0.5); }
+    
+    .retailer-name { display: flex; align-items: center; gap: 6px; }
+    .indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+    .indicator.green { background: var(--cheapest-color); box-shadow: var(--cheapest-glow); animation: pulseGreen 2s infinite; }
+    .indicator.yellow { background: var(--our-color); }
+    .indicator.red { background: var(--expensive-color); }
+
+    @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(56, 161, 105, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(56, 161, 105, 0); } 100% { box-shadow: 0 0 0 0 rgba(56, 161, 105, 0); } }
+
+    .cheapest-badge { position: absolute; top: 10px; right: 10px; background: rgba(56, 161, 105, 0.9); color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; box-shadow: var(--cheapest-glow); animation: shakeBadge 5s infinite; z-index: 2; backdrop-filter: blur(4px);}
+    @keyframes shakeBadge { 0%, 90% { transform: rotate(0deg); } 92% { transform: rotate(5deg); } 94% { transform: rotate(-5deg); } 96% { transform: rotate(5deg); } 98% { transform: rotate(-5deg); } 100% { transform: rotate(0deg); } }
+
+    .card-actions { display: flex; margin-top: auto; gap: 10px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 16px;}
+    .btn-share { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: 10px; border: none; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; transition: 0.2s;}
+    .btn-whatsapp { background: rgba(37, 211, 102, 0.15); color: #128c7e; border: 1px solid rgba(37, 211, 102, 0.3);}
+    .btn-whatsapp:hover { background: #25d366; color: white; }
+    .btn-telegram { background: rgba(0, 136, 204, 0.15); color: #0088cc; border: 1px solid rgba(0, 136, 204, 0.3);}
+    .btn-telegram:hover { background: #0088cc; color: white; }
+
+    /* Number Animation Utility */
+    .val { font-variant-numeric: tabular-nums; }
+
+    .empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center; background: rgba(255,255,255,0.3); border-radius: 24px; border: 1px dashed rgba(255,255,255,0.6);}
+    .empty-state i { font-size: 48px; color: var(--text-muted); margin-bottom: 16px; opacity: 0.5;}
+    .empty-state h3 { font-size: 20px; color: var(--text-main); margin-bottom: 8px;}
+    .empty-state p { color: var(--text-muted); max-width: 400px; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-animation"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="tracker-badge">₹</div>
+        <span>PriceHub IN</span>
+      </div>
+      <div style="font-size: 14px; font-weight: 500; color: var(--text-muted);"><i class="fa-solid fa-location-dot" style="margin-right: 4px; color: var(--neon-cyan)"></i> Chennai Hub</div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="filter-group">
+        <label>Search Product</label>
+        <input type="text" id="searchInput" class="search-box" placeholder="e.g. iPhone, MacBook...">
+      </div>
+
+      <div class="filter-group">
+        <label>Category</label>
+        <div class="chips-container" id="categoryChips">
+          <div class="chip active" data-cat="All">All</div>
+          <div class="chip" data-cat="Phones">Phones</div>
+          <div class="chip" data-cat="Laptops">Laptops</div>
+          <div class="chip" data-cat="Accessories">Accessories</div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Price Range</label>
+        <div class="price-segment">
+          <label class="radio-label">
+            <input type="radio" name="price" value="all" checked>
+            <span class="custom-radio"></span> All Prices
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="price" value="under20k">
+            <span class="custom-radio"></span> Under ₹20,000
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="price" value="20k-50k">
+            <span class="custom-radio"></span> ₹20,000 - ₹50,000
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="price" value="50k-1L">
+            <span class="custom-radio"></span> ₹50,000 - ₹1,00,000
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="price" value="above1L">
+            <span class="custom-radio"></span> Above ₹1,00,000
+          </label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select id="sortSelect" class="sort-select">
+          <option value="pop">Recommended (Reviews)</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="rating_desc">Rating: Highest First</option>
+          <option value="name_asc">Name: A to Z</option>
+        </select>
+      </div>
+
+      <label class="switch-wrapper">
+        <span class="switch-label">✨ Best Deals First <br><small style="font-size:11px; color: var(--text-muted); font-weight: 400;">(Our price is cheapest)</small></span>
+        <label style="position: relative;">
+          <input type="checkbox" id="bestDealsToggle" style="display:none;">
+          <div class="switch"></div>
+        </label>
+      </label>
+    </aside>
+
+    <main class="product-grid" id="productGrid">
+      <!-- Products will be injected here via JS -->
+    </main>
+  </div>
+
+  <script>
+    // Product Data
+    const products = [
+      { id: 1, name: 'iPhone 16 Pro', image: 'https://images.unsplash.com/photo-1696446701796-da61225697cc?w=400&q=80', ourPrice: 114900, flipkart: 118000, amazon: 119900, reliance: 115000, rating: 4.8, reviews: 3410, category: 'Phones', inStock: true },
+      { id: 2, name: 'MacBook Air M3', image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&q=80', ourPrice: 114900, flipkart: 115900, amazon: 116000, reliance: 117000, rating: 4.9, reviews: 1542, category: 'Laptops', inStock: true },
+      { id: 3, name: 'Google Pixel 9', image: 'https://images.unsplash.com/photo-1598327105666-5b89351cb31b?w=400&q=80', ourPrice: 79999, flipkart: 81000, amazon: 82000, reliance: 80500, rating: 4.6, reviews: 890, category: 'Phones', inStock: false },
+      { id: 4, name: 'Samsung S25 Ultra', image: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400&q=80', ourPrice: 124999, flipkart: 129000, amazon: 125500, reliance: 130000, rating: 4.7, reviews: 2215, category: 'Phones', inStock: true },
+      { id: 5, name: 'Noise Buds VS102', image: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400&q=80', ourPrice: 1299, flipkart: 1400, amazon: 1199, reliance: 1399, rating: 4.2, reviews: 8540, category: 'Accessories', inStock: true },
+      { id: 6, name: 'Boat Rockerz 255', image: 'https://images.unsplash.com/photo-1606220838315-056192d5e927?w=400&q=80', ourPrice: 1499, flipkart: 1550, amazon: 1450, reliance: 1600, rating: 4.3, reviews: 12240, category: 'Accessories', inStock: true },
+      { id: 7, name: 'Sony WH-1000XM5', image: 'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=400&q=80', ourPrice: 28990, flipkart: 29990, amazon: 28500, reliance: 31000, rating: 4.9, reviews: 1412, category: 'Accessories', inStock: true },
+      { id: 8, name: 'Dell XPS 13 OLED', image: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&q=80', ourPrice: 145000, flipkart: 148000, amazon: 146000, reliance: 150000, rating: 4.5, reviews: 450, category: 'Laptops', inStock: false },
+      { id: 9, name: 'OnePlus 12 5G', image: 'https://images.unsplash.com/photo-1678911820864-e2c567c655d7?w=400&q=80', ourPrice: 62999, flipkart: 64000, amazon: 63500, reliance: 64500, rating: 4.6, reviews: 3310, category: 'Phones', inStock: true },
+      { id: 10, name: 'Apple Watch Series 9', image: 'https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=400&q=80', ourPrice: 40900, flipkart: 41500, amazon: 42000, reliance: 43000, rating: 4.8, reviews: 2520, category: 'Accessories', inStock: true },
+      { id: 11, name: 'ASUS ROG Zephyrus G14', image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=400&q=80', ourPrice: 139990, flipkart: 142000, amazon: 140000, reliance: 145000, rating: 4.7, reviews: 688, category: 'Laptops', inStock: true },
+      { id: 12, name: 'iPad Air 5th Gen', image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&q=80', ourPrice: 59900, flipkart: 58500, amazon: 60000, reliance: 61000, rating: 4.8, reviews: 1750, category: 'Accessories', inStock: true },
+    ];
+
+    // Format currency
+    const formatPrice = (price) => {
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(price);
+    };
+
+    // DOM Elements
+    const grid = document.getElementById('productGrid');
+    const searchInput = document.getElementById('searchInput');
+    const categoryChips = document.querySelectorAll('.chip');
+    const priceRadios = document.querySelectorAll('input[name="price"]');
+    const sortSelect = document.getElementById('sortSelect');
+    const bestDealsToggle = document.getElementById('bestDealsToggle');
+
+    // State Variables
+    let filters = {
+      search: '',
+      category: 'All',
+      priceFilter: 'all',
+      sort: 'pop',
+      bestDeals: false
+    };
+
+    // Initialize from LocalStorage
+    const loadState = () => {
+      const saved = localStorage.getItem('hubFilters');
+      if (saved) {
+        filters = { ...filters, ...JSON.parse(saved) };
+        
+        // Restore UI
+        searchInput.value = filters.search;
+        categoryChips.forEach(c => {
+          c.classList.toggle('active', c.dataset.cat === filters.category);
+        });
+        priceRadios.forEach(r => {
+          r.checked = r.value === filters.priceFilter;
+        });
+        sortSelect.value = filters.sort;
+        bestDealsToggle.checked = filters.bestDeals;
+      }
+    };
+
+    const saveState = () => {
+      localStorage.setItem('hubFilters', JSON.stringify(filters));
+    };
+
+    // Calculate competitor ranking
+    const getCompetitorRanks = (p) => {
+      const prices = [
+        { name: 'Our Price', val: p.ourPrice, key: 'ourPrice' },
+        { name: 'Flipkart', val: p.flipkart, key: 'flipkart' },
+        { name: 'Amazon', val: p.amazon, key: 'amazon' },
+        { name: 'Reliance', val: p.reliance, key: 'reliance' }
+      ].sort((a, b) => a.val - b.val);
+      
+      const isOurCheapest = prices[0].key === 'ourPrice';
+      
+      // Determine badges for rendering
+      const getBadgeClass = (key) => {
+        if(key === 'ourPrice') return 'our-price';
+        if(key === prices[0].key) return 'cheapest';
+        if(key === prices[prices.length - 1].key) return 'expensive';
+        return '';
+      };
+
+      const getIndicatorClass = (key) => {
+        if(key === 'ourPrice') return 'yellow';
+        if(key === prices[0].key) return 'green';
+        if(key === prices[prices.length - 1].key) return 'red';
+        return 'yellow'; // default
+      };
+
+      return { prices, isOurCheapest, getBadgeClass, getIndicatorClass };
+    };
+
+    // Render Logic
+    const render = () => {
+      // 1. Filter
+      let filtered = products.filter(p => {
+        // Search
+        if (filters.search && !p.name.toLowerCase().includes(filters.search.toLowerCase())) return false;
+        
+        // Category
+        if (filters.category !== 'All' && p.category !== filters.category) return false;
+        
+        // Price Range
+        if (filters.priceFilter === 'under20k' && p.ourPrice >= 20000) return false;
+        if (filters.priceFilter === '20k-50k' && (p.ourPrice < 20000 || p.ourPrice > 50000)) return false;
+        if (filters.priceFilter === '50k-1L' && (p.ourPrice < 50000 || p.ourPrice > 100000)) return false;
+        if (filters.priceFilter === 'above1L' && p.ourPrice <= 100000) return false;
+        
+        // Best Deals First
+        if (filters.bestDeals) {
+          const ranks = getCompetitorRanks(p);
+          if (!ranks.isOurCheapest) return false;
+        }
+        
+        return true;
+      });
+
+      // 2. Sort
+      filtered.sort((a, b) => {
+        if (filters.sort === 'price_asc') return a.ourPrice - b.ourPrice;
+        if (filters.sort === 'price_desc') return b.ourPrice - a.ourPrice;
+        if (filters.sort === 'rating_desc') return b.rating - a.rating;
+        if (filters.sort === 'name_asc') return a.name.localeCompare(b.name);
+        return b.reviews - a.reviews; // Default: Popularity
+      });
+
+      // 3. Render HTML
+      if(filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <i class="fa-solid fa-box-open"></i>
+            <h3>No products found</h3>
+            <p>Try adjusting your search or filters to find what you're looking for.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const ranks = getCompetitorRanks(p);
+        const fbClass = ranks.getBadgeClass('flipkart');
+        const amClass = ranks.getBadgeClass('amazon');
+        const reClass = ranks.getBadgeClass('reliance');
+        const ouClass = ranks.getBadgeClass('ourPrice');
+        
+        const fInd = ranks.getIndicatorClass('flipkart');
+        const aInd = ranks.getIndicatorClass('amazon');
+        const rInd = ranks.getIndicatorClass('reliance');
+
+        const shareText = encodeURIComponent(`Check out the lowest price for ${p.name}! Our Price: ₹${p.ourPrice}.`);
+
+        return `
+          <div class="product-card ${!p.inStock ? 'out-of-stock' : ''}">
+            ${ranks.isOurCheapest ? '<div class="cheapest-badge">🔥 WE ARE CHEAPEST</div>' : ''}
+            
+            <div class="out-of-stock-overlay">
+              <div class="oos-badge">Out of Stock</div>
+            </div>
+
+            <img src="${p.image}" class="product-image" alt="${p.name}" loading="lazy">
+            <div class="product-cat">${p.category}</div>
+            <div class="product-name">${p.name}</div>
+            <div class="rating">
+              <i class="fa-solid fa-star"></i> ${p.rating} <span>(${p.reviews})</span>
+            </div>
+
+            <div class="prices-container">
+              <div class="price-row ${ouClass}">
+                <div class="retailer-name"><span class="indicator yellow"></span> Our Price</div>
+                <div class="val">${formatPrice(p.ourPrice)}</div>
+              </div>
+              <div class="price-row ${fbClass}">
+                <div class="retailer-name"><span class="indicator ${fInd}"></span> Flipkart</div>
+                <div class="val">${formatPrice(p.flipkart)}</div>
+              </div>
+              <div class="price-row ${amClass}">
+                <div class="retailer-name"><span class="indicator ${aInd}"></span> Amazon IN</div>
+                <div class="val">${formatPrice(p.amazon)}</div>
+              </div>
+              <div class="price-row ${reClass}">
+                <div class="retailer-name"><span class="indicator ${rInd}"></span> Reliance</div>
+                <div class="val">${formatPrice(p.reliance)}</div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <a href="https://wa.me/?text=${shareText}" target="_blank" class="btn-share btn-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i> Share
+              </a>
+              <a href="https://t.me/share/url?url=https://hub.local&text=${shareText}" target="_blank" class="btn-share btn-telegram">
+                <i class="fa-brands fa-telegram"></i> Share
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // Event Listeners
+    searchInput.addEventListener('input', (e) => {
+      filters.search = e.target.value;
+      saveState();
+      render();
+    });
+
+    categoryChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        categoryChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        filters.category = chip.dataset.cat;
+        saveState();
+        render();
+      });
+    });
+
+    priceRadios.forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        filters.priceFilter = e.target.value;
+        saveState();
+        render();
+      });
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      filters.sort = e.target.value;
+      saveState();
+      render();
+    });
+
+    bestDealsToggle.addEventListener('change', (e) => {
+      filters.bestDeals = e.target.checked;
+      saveState();
+      render();
+    });
+
+    // Boot
+    loadState();
+    render();
+  </script>
+</body>
+</html>
